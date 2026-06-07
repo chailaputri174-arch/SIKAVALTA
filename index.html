@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webgis 1.0</title>
+
+    <!--Link CSS-->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-minimap/dist/Control.MiniMap.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/Login.css">
+    <link rel="stylesheet" href="css/Map.css">
+</head>
+
+<body>
+    <header>
+    <div class="logo-container" style="display: flex; align-items: center; gap: 8px; margin-left: 0;">
+            <img src="Images/Sikavalta.png" alt="Logo APK" style="height: 75px; width: auto;">
+            <img src="Images/logo bpp.png" alt="Logo BPP" style="height: 65px; width: auto;">
+        </div>
+        <nav class="navigation">
+            <a href="#" onclick="event.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'});">Home</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+            <button class="btnLogin-popup" onclick="openLogin()">Login</button>
+        </nav>
+    </header>
+
+<section class="Admin-section" id="loginAdminSection" style="display: none;">
+    <div class="Admin-content">
+        
+        <div id="loginFormContainer">
+            <h2>Login Admin</h2>
+            <p>Masuk untuk mengelola data pertanian</p>
+
+            <form>
+                <input type="text" placeholder="Username atau Email" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit" class="btn-masuk">Masuk</button>
+            </form>
+
+            <div class="separator"><span>atau</span></div>
+
+            <button type="button" class="btn-google" onclick="handleGoogleLogin()">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Logo">
+                Sign In dengan Google
+            </button>
+
+            <div class="auth-switch">
+                <p>Belum punya akun? <a href="#" onclick="showSignUpForm(event)">Sign Up di sini</a></p>
+            </div>
+        </div>
+
+        <div id="signUpFormContainer" style="display: none;">
+            <h2>Daftar Akun Admin</h2>
+            <p>Buat akun baru untuk mengelola data pertanian</p>
+
+            <form>
+                <input type="text" placeholder="Nama Lengkap" required>
+                <input type="email" placeholder="Email Aktif" required>
+                <input type="password" id="signUpPassword" placeholder="Buat Password Baru" required>
+                <button type="submit" class="btn-masuk" style="background: #2f5d2f;">Daftar Sekarang</button>
+            </form>
+
+            <div class="auth-switch">
+                <p>Sudah punya akun? <a href="#" onclick="showLoginForm(event)">Sign In di sini</a></p>
+            </div>
+        </div>
+        
+        <button type="button" onclick="backToHomeFromLogin()" class="btn-kembali-kecil">
+            ← Kembali ke Beranda
+        </button>
+
+    </div>
+</section>
+
+    <div class="section-home-cover" id="Home">
+        <div class="bg-layer"></div>
+        <div class="curve-overlay"></div>
+        <div class="white-box"></div>
+        <div class="welcome">Selamat Datang di SIKAVALTA!</div>
+        <div class="explore">Sistem Kalkulator Valuasi Lahan Tani</div>
+        <div class="subtitle">Kecamatan Mangkutana, Luwu Timur</div>
+        <button class="green-btn">View Map</button>
+    </div>
+
+    <div class="section-about" id="about">
+        <div class="wrapper-about">
+            <div class="about-content">
+
+                <div class="about-text">
+                    <h2>About</h2>
+                    <p style="text-align: justify !important; margin-bottom: 15px; text-indent: 30px;">
+                    WebGIS Kalkulasi Valuasi Ekonomi Pertanian Mangkutana merupakan sistem informasi geografis berbasis web yang dikembangkan dengan menjadikan Kecamatan Mangkutana sebagai wilayah studi yang merepresentasikan 
+                    Kabupaten Luwu Timur. Sistem ini dibangun untuk mendukung proses pemetaan serta analisis dampak ekonomi akibat bencana hidrometeorologi, terutama banjir dan curah hujan tinggi yang kerap berdampak pada sektor 
+                    pertanian masyarakat. Dengan memadukan visualisasi spasial dan data atribut yang bersifat statis, platform ini berfungsi sebagai media pemetaan lahan yang terorganisasi untuk menunjang pengelolaan informasi 
+                    pertanian di tingkat desa.</p>
+                    
+                    <span id="extraText" style="display: none;">
+                    <p style="text-align: justify !important; margin-bottom: 15px; text-indent: 30px;">
+                    Pengembangan WebGIS ini difokuskan pada fitur-fitur utama, seperti digitasi lahan secara mandiri menggunakan library Leaflet.js, perhitungan luas wilayah secara otomatis, serta kalkulator valuasi ekonomi pertanian. 
+                    Ruang lingkup analisis ekonomi dalam sistem dibatasi pada dua komoditas unggulan yang mendominasi wilayah penelitian, yakni padi dan kelapa sawit. Untuk menjaga fokus penelitian, sistem ini dirancang sebagai platform 
+                    pemetaan dan kalkulasi berbasis data statis tanpa dukungan data real-time, simulasi prediksi bencana, maupun penerapan teknologi machine learning.</p>
+
+                    <p style="text-align: justify !important; margin-bottom: 15px; text-indent: 30px;">
+                    Secara umum, implementasi WebGIS ini diharapkan dapat mendukung proses pengambilan keputusan sebagai sistem pendukung keputusan bagi Balai Penyuluhan Pertanian (BPP) Kecamatan Mangkutana dan Pemerintah Kabupaten Luwu Timur. 
+                    Melalui pengelolaan data induk yang terstruktur serta dukungan fitur ekspor laporan dalam format PDF dan Excel, sistem ini dapat mempermudah pemantauan produktivitas lahan di setiap desa, membantu penyusunan distribusi 
+                    logistik pertanian yang lebih tepat sasaran, serta mempercepat proses pelaporan evaluasi ketahanan pangan daerah.</p></span>
+                    <button class="content-button" onclick="showMore()">
+                        Read More
+                    </button>
+                </div>
+
+                <div class="about-image">
+                    <img src="Images/foto2.jpg" alt="">
+                    <img src="Images/foto1.jpg" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-contact" id="contact">
+    <div class="contact-container">
+
+        <div class="contact-text">
+            <h2>Contact</h2>
+            <p>
+                Hubungi kami untuk mendapatkan informasi lebih lanjut
+                mengenai WebGIS pertanian dan analisis data spasial.
+            </p>
+            
+            <div style="margin-top: 25px; display: flex; flex-direction: column; gap: 15px;">
+                <div>
+                    <strong style="color: #4a6741; display: block; font-size: 15px; margin-bottom: 3px;">📍 Alamat Kantor:</strong>
+                    <span style="color: #161717; font-size: 14px; line-height: 1.4;">Balai Penyuluhan Pertanian (BPP) Kecamatan Mangkutana, Kabupaten Luwu Timur, Sulawesi Selatan</span>
+                </div>
+                
+                <div>
+                    <strong style="color: #4a6741; display: block; font-size: 15px; margin-bottom: 3px;">📞 Hubungi Kami (WhatsApp):</strong>
+                    <span style="color: #161717; font-size: 14px;">+62 822-xxxx-xxxx</span>
+                </div>
+            </div>
+        </div> <form action="Kirim_Pesan.php" method="POST" class="contact-form">
+            
+            <input type="text" name="nama_pengirim" placeholder="Your Name" required>
+
+            <input type="email" name="email_pengirim" placeholder="Your Email" required>
+
+            <textarea name="isi_pesan" placeholder="Your Message" required></textarea>
+
+            <button type="submit" class="contact-button">
+                Send Message
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+    <!-- MAP -->
+    <section id="mapSection" style="display: none;">
+
+        <!-- Panel Kiri: Navigasi & Layer -->
+        <div class="panel-left">
+            <div class="panel-header">
+                <img src="Images/Luwu_Timur.png" alt="Logo" style="height: 80px;">
+                <h2>Luwu Timur</h2>
+            </div>
+
+            <!-- Zona Deskripsi -->
+            <div class="zone-card">
+                <span class="badge">Zona 1</span>
+                <h3>Mangkutana</h3>
+                <p>Padi Sawah</p>
+                <p>Kelapa Sawit</p>
+            </div>
+
+            <div class="coord-search">
+                <p class="section-title">CARI KOORDINAT</p>
+                <input type="text" id="manual-coord" placeholder="Contoh: -2.48, 120.81">
+                <button onclick="goToCoordinate()" class="btn-small">Lacak</button>
+            </div>
+
+            <!-- Panel Kiri: Layer peta -->
+            <div class="layer-control-custom">
+                <p class="section-title">LAYER PETA</p>
+                <div class="legend-group">
+                    <div class="legend-item">
+                        <span class="legend-color padi"></span>
+                        <span class="legend-label">Area Padi</span>
+                        <input type="checkbox" id="check-padi">
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color sawit"></span>
+                        <span class="legend-label">Kelapa Sawit</span>
+                        <input type="checkbox" id="check-sawit">
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color sungai"></span>
+                        <span class="legend-label">Sungai</span>
+                        <input type="checkbox" id="check-sungai">
+                    </div>
+                    <div style="display: block; width: 100%; clear: both;">
+                        
+                        <div class="legend-item">
+                            <span class="legend-color batas"></span>
+                            <span class="legend-label">
+                                Batas Desa 
+                                <button type="button" id="btn-toggle-desa" style="background: none; border: none; cursor: pointer; font-size: 10px; color: #666; padding: 0 4px; display: inline-block; vertical-align: middle;">▼</button>
+                            </span>
+                            <input type="checkbox" id="check-batas">
+                        </div> <div id="dropdown-warna-desa" style="display: none; padding-left: 20px; margin-top: 3px; float: left; width: 100%;">
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #4CAF50; border-radius: 2px;"></span>
+                                <span class="legend-label">Kasintuwu</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #FF9800; border-radius: 2px;"></span>
+                                <span class="legend-label">Margolembo</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #9C27B0; border-radius: 2px;"></span>
+                                <span class="legend-label">Panca Karsa</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #2196F3; border-radius: 2px;"></span>
+                                <span class="legend-label">Balaikembang</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #E91E63; border-radius: 2px;"></span>
+                                <span class="legend-label">Teromu</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #00BCD4; border-radius: 2px;"></span>
+                                <span class="legend-label">Manggala</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #8BC34A; border-radius: 2px;"></span>
+                                <span class="legend-label">Sindu Agung</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #FFEB3B; border-radius: 2px;"></span>
+                                <span class="legend-label">Maleku</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #795548; border-radius: 2px;"></span>
+                                <span class="legend-label">Koroncia</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #9E9E9E; border-radius: 2px;"></span>
+                                <span class="legend-label">Wonorejo Timur</span>
+                            </div>
+                            
+                            <div class="legend-item" style="margin: 2px 0;">
+                                <span class="legend-color" style="background-color: #009688; border-radius: 2px;"></span>
+                                <span class="legend-label">Wonorejo</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color TitikDesa"></span>
+                        <span class="legend-label">Titik Desa</span>
+                        <input type="checkbox" id="check-titikdesa">
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color TitiKec"></span>
+                        <span class="legend-label">Titik Kecamatan</span>
+                        <input type="checkbox" id="check-titikec">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Perkakas Digitasi -->
+            <div class="digitasi-container">
+                <p class="digitasi-title">PERKAKAS DIGITASI</p>
+
+                <!-- Tombol Utama -->
+                <button class="btn-main-draw" id="drawPolygon">
+                    <div class="text-group">
+                        <strong>Gambar Polygon Lahan</strong>
+                        <span>KLIK DI PETA → HITUNG KERUGIAN</span>
+                    </div>
+                </button>
+
+                <!-- digitasi -->
+                <div class="digitasi-grid">
+                    <button class="grid-item active" title="Polygon">⬠</button>
+                    <button class="grid-item" title="Polyline">╱</button>
+                    <button class="grid-item" title="Marker">📍</button>
+                    <button class="grid-item" title="Rectangle">⬜</button>
+                    <button class="grid-item" title="Edit Lahan">✎</button>
+                    <button class="grid-item btn-danger" title="Hapus">🗑</button>
+                    <button class="grid-item" title="Upload KML">⤒</button>
+                    <button class="grid-item" title="Lokasi Saya">⌖</button>
+                </div>
+            </div>
+            <button id="back-to-home-btn" class="back-link">← Kembali ke Beranda</button>
+        </div>
+
+        <!-- Panel Tengah: Peta  -->
+        <div class="panel-center">
+            <div id="map"></div>
+        </div>
+
+        <!-- Panel Kanan: Form Valuasi dan menu tab-->
+        <div class="panel-right">
+            <div class="form-header">
+                <h3>Valuasi Ekonomi</h3>
+                <p>Kecamatan Mangkutana, Luwu Timur</p>
+            </div>
+
+            <!-- Menu Navigasi Tab -->
+            <div class="tabs-header">
+                <button class="tab-item active" onclick="openTab('kalkulasi', this)">KALKULASI</button>
+                <button class="tab-item" onclick="openTab('data', this)">DATA</button>
+                <button class="tab-item" onclick="openTab('export', this)">EXPORT</button>
+            </div>
+
+            <!-- SEMUA tab-pane harus di dalam tabs-content -->
+            <div class="tabs-content">
+                
+                <!-- TAB 1: KALKULASI -->
+                <div id="identitas" class="tab-pane active">
+                    <div class="identitas-lahan-container">
+                        <p class="section-subtitle">Identitas Lahan</p>
+                        <label>NOMOR LAHAN</label>
+                        <input type="text" id="nomor-lahan" placeholder="LT-MKT-xxxx" readonly>
+
+                         <label>LONGTITUDE</label>
+                        <input type="text" id="input-long" placeholder="Kordinat..." readonly>
+
+                        <label>LATITUDE</label>
+                        <input type="text" id="input-lat" placeholder="Kordinat..." readonly>
+
+                        <label>KOMODITAS</label>
+                        <select id="select-komoditas" onchange="updateFormInput()">
+                            <option value="">--Pilih Komoditas --</option>
+                            <option value="1">Padi Sawah</option>
+                            <option value="2">Kelapa Sawit</option>
+                        </select>
+
+                        <label>UMUR TANAM</label>
+                        <select id="umur_tanam" onchange="updateFormInput()">
+                            <option value="">--Pilih Umur Tanam --</option>
+                            <option value="vegetatif">Vegetatif (0-45 hari)</option>
+                            <option value="generatif">Generatif (46-90 hari)</option>
+                            <option value="matang">Matang (>90 hari)</option>
+                        </select>
+                        
+                        <label>LUAS LAHAN (L)</label>
+                        <input type="number" id="input-luas" placeholder="0.0" readonly>
+
+                        <label>FASE TANAM (PILIH RUMUS)</label>
+                        <select id="fase-tanam" onchange="updateFormInput()">
+                            <option value="">-- Pilih Rumus --</option>
+                            <option value="siap_panen">Tanaman Siap Panen (NE = L × Y × P)</option>
+                            <option value="muda">Tanaman Muda (NE = L × K × Hb)</option>                       
+                        </select>
+                        <!-- Area Input Dinamis Berdasarkan Rumus -->
+                         <div id="dynamic-inputs"></div>
+
+                        <button class="btn-hitung" onclick="hitungPendapatan()">Hitung Pendapatan</button>
+
+                        <div id="hasil-container" class="hidden">
+                            <p class="section-subtitle">| Total Pendapatan</p>
+                            <div class="result-box">
+                                <h4 id="nilai-rp">Rp 0</h4>
+                            </div>
+                        </div>
+
+                        <label>VALUASI</label>
+                        <select id="valuasi" onchange="updateValuasiInput()">
+                            <option value="">-- Pilih Rumus --</option>
+                            <option value="untung">Keuntungan = NE - (btk + bp + bb)</option>
+                            <option value="rugi">Kerugian = NE + (btk + bp + bb)</option>                       
+                        </select>
+                        <!-- Area Input Dinamis Berdasarkan Rumus -->
+                         <div id="dynamic-inputs-valuasi"></div>
+
+                        <button class="btn-ekonomi" onclick="kalkulasiEkonomi()">Hitung Nilai Ekonomi</button>
+
+                        <div id="hasil-valuasi-container" class="hidden">
+                            <p class="section-subtitle">| Hasil Valuasi</p>
+                            <div class="result-box">
+                                <h4 id="nilai-valuasi">Rp 0</h4>
+                                <p id="status-valuasi"></p>
+                                <div class="result-actions">
+                                    <button type="button"class="btn-action btn-save"id="btnSimpanLahan"><span>💾</span> Simpan Lahan
+                                    </button>
+                                    <button type="button"class="btn-action btn-delete"id="btnHapusKalkulasi"><span>🗑️</span> Hapus
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TAB 2: DATA TERSIMPAN -->
+                <div id="data-list" class="tab-pane">
+                    <div class="data-container">
+                        
+                        <!-- Wadah Utama: Kita beri ID 'dynamic-content' agar sesuai dengan script data-export.js -->
+                        <div id="dynamic-content" class="table-responsive">
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>ID LAHAN</th>
+                                        <th>KOMODITAS</th>
+                                        <th>UMUR TANAM</th>
+                                        <th>TOTAL (Rp)</th>
+                                        <th>LUAS (Ha)</th>
+                                        <th>LATITUDE</th>
+                                        <th>LONGITUDE</th>
+                                        <th>AKSI</th>
+                                    </tr>
+                                </thead>
+                                <!-- ID ini digunakan jika script Anda hanya menyisipkan baris (tr) saja -->
+                                <tbody id="body-riwayat">
+                                    <tr>
+                                        <td colspan="8" style="text-align:center;">Memuat data...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <!-- TAB 3: EXPORT LAPORAN  -->
+                <div id="export" class="tab-pane">
+                    <div class="export-container">
+                        <p class="section-subtitle">Laporan Ekonomi</p>
+                        <p style="font-size: 12px; color: #030303; margin-bottom: 15px;">
+                            Export hasil perhitungan.
+                        </p>
+                        <!-- Perhatikan bagian onclick di bawah ini -->
+                        <button class="btn-export-pdf" onclick="menuData.exportPDF()">
+                            <span>📄</span> Generate PDF Report
+                        </button>
+                        <button class="btn-export-excel" onclick="menuData.exportExcel()">
+                            <span>📊</span> Export to Excel
+                        </button>
+                    </div>
+                </div>
+            </div> <!-- Akhir tabs-content -->
+        </div> <!-- Akhir panel-right -->
+    </section>
+
+    <!-- Link JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet-minimap/dist/Control.MiniMap.min.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <script src="https://unpkg.com/leaflet-geometryutil/src/leaflet.geometryutil.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+
+    <!--Data Eksport-->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script type="module" src="js/dataeksport.js"></script>
+
+    <!--Webmap Layer-->
+    <script src="js/sawit.js"></script>
+    <script src="js/padi.js"></script>
+    <script src="js/Sungai.js"></script>
+    <script src="js/Tiitik_desa.js"></script>
+    <script src="js/Titik_Kec.js"></script>
+    <script src="js/Desa.js"></script>
+    <script src="js/Main.js"></script>
+
+</body>
+
+</html>
